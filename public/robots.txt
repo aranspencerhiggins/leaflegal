@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Sitemap: https://leaflegal.co/sitemap.xml
+Sitemap: https://leaflegal.co/blog-sitemap.xml

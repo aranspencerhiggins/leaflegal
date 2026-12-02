@@ -154,9 +154,9 @@ def with_nav(h, page, header=None):
         h = h.replace('</head>', '<link href="/assets/masthead.css?v=26" rel="stylesheet"/></head>', 1)
     h = re.sub(r'<script src="/assets/masthead\.js[^"]*"></script>', '', h)
     h = h.replace('</body>', '<script src="/assets/masthead.js?v=6"></script></body>', 1)
-    h = re.sub(r'/assets/site\.css\?v=\d+', '/assets/site.css?v=48', h)
+    h = re.sub(r'/assets/site\.css\?v=\d+', '/assets/site.css?v=49', h)
     if 'assets/site.css' not in h:
-        h = h.replace('</head>', '<link href="/assets/site.css?v=48" rel="stylesheet"/></head>', 1)
+        h = h.replace('</head>', '<link href="/assets/site.css?v=49" rel="stylesheet"/></head>', 1)
     h = re.sub(r'<script src="/assets/nav\.js[^"]*"></script>', '', h)
     h = h.replace('</body>', NAV_JS + '</body>', 1)
     return h
@@ -219,7 +219,7 @@ def _add_deep(path, body):
     return body, True
 
 
-_TOPUP_SKIP = ('404', 'apply', 'contact', 'press', 'accessibility', 'complaints', 'cookie-policy', 'privacy-policy', 'terms-conditions', 'partners/apply', 'partners/faq')
+_TOPUP_SKIP = ('404', 'blog-shell', 'apply', 'contact', 'press', 'accessibility', 'complaints', 'cookie-policy', 'privacy-policy', 'terms-conditions', 'partners/apply', 'partners/faq')
 
 
 def _words(html_):
@@ -551,7 +551,7 @@ faq_ld = lambda qas: {'@context': 'https://schema.org', '@type': 'FAQPage', 'mai
     {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', a)}} for q, a in qas]}
 
 # ---------------------------------------------------------------- keyword targeting and internal links (tools/seo_keywords.py)
-_SKIP_LINK = ('enquire/', 'partners', 'apply', 'contact', 'press', 'accessibility', 'complaints', 'cookie-policy', 'privacy-policy', 'terms-conditions', '404', 'platform')
+_SKIP_LINK = ('enquire/', 'blog-shell', 'partners', 'apply', 'contact', 'press', 'accessibility', 'complaints', 'cookie-policy', 'privacy-policy', 'terms-conditions', '404', 'platform')
 _AL = sorted(AUTO_LINKS, key=lambda x: -len(x[0]))
 _AL_RE = [(re.compile(r'(?<![\w-])(' + re.escape(ph) + r')(?![\w-])', re.I), url) for ph, url in _AL]
 
@@ -1021,5 +1021,5 @@ for f in sorted(glob.glob(f'{PUB}/**/*.html', recursive=True)):
     _urls.append(SITE + ('/' if rel == 'index' else '/' + rel))
 open(f'{PUB}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + ''.join(f'<url><loc>{u}</loc></url>' for u in _urls) + '</urlset>\n')
-open(f'{PUB}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE}/sitemap.xml\n')
+open(f'{PUB}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/blog-sitemap.xml\n')
 print('sitemap', len(_urls))

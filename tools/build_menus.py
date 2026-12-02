@@ -48,7 +48,7 @@ business_dd = area_mega('Business', ['debt-recovery', 'licensing', 'trademarks']
 near_dd = mega('Near you', [(CITY_URL(c[0]), c[1], c[0]) for c in MC.CITIES],
                {c[0]: {'head': (CITY_URL(c[0]), f'Solicitors in {c[1]}'), 'groups': [(f'In {c[1]}', [(LOC_URL(c[0], a), LOCAL_NAME[a]) for a in MC.LOCAL_AREAS])]} for c in MC.CITIES},
                None, foot=('/solicitors', 'All locations'))
-about_dd = mega('About', [('/about', 'About us', 'a'), ('/how-it-works', 'How it works', 'a'), ('/legal-services', 'All legal services', 'a'), ('/guides', 'Guides', 'g'),
+about_dd = mega('About', [('/about', 'About us', 'a'), ('/how-it-works', 'How it works', 'a'), ('/legal-services', 'All legal services', 'a'), ('/guides', 'Guides', 'g'), ('/blog', 'Blog', 'g'),
                           ('/how-we-make-money', 'How we make money', 'a'), ('/press', 'Press', 'a'), ('/contact', 'Contact us', 'c'), ('/complaints', 'Complaints', 'c')],
                 {'a': (f'More about {BRAND}', [('/partners', 'For law firms'), ('/solicitors', 'Solicitors near you'), ('/privacy-policy', 'Privacy Policy'), ('/terms-conditions', 'Terms of Service')]),
                  'g': ('Popular guides', [(f'/guides/{g["slug"]}', g['h1']) for g in CG.GUIDES[:6]]),

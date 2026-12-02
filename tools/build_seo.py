@@ -225,6 +225,16 @@ page(f'{PUB}/guides.html', f'Legal Guides for Property, Family, Immigration and 
      page_head('Guides', 'Plain English guides to common legal questions. General information, not legal advice.') + f'<section class="ll-docsec"><div class="ll-guides"><div class="ll-ggrid">{_gcards}</div></div></section>'
      + cta('Need help with your matter?', 'Answer a few quick questions and we will introduce you to a specialist.', '/apply', 'Get matched'), backup=False)
 
+# ---------------------------------------------------------------- blog shell for AutoSEO articles (api/blog-render.js fills it)
+# /blog and /blog/<slug> are rendered at request time from Supabase blog_posts, inside this shell, so the header, footer,
+# styles and scripts always match the rest of the site. The kit gives the renderer area names, photos and links.
+page(f'{PUB}/blog-shell.html', '__BLOG_TITLE__', '__BLOG_DESC__', '<div id="blog-body"></div>',
+     '<meta name="blog-head"/><meta name="robots" content="noindex"/><meta name="blog-head-end"/>', backup=False)
+open(f'{PUB}/blog-kit.json', 'w').write(_json.dumps({
+    'tick': TICK, 'imm_note': IMM_NOTE, 'fallback_img': [area_img('conveyancing', 0), area_img('family-law', 0)],
+    'areas': {s: {'name': AREA[s]['name'], 'img': [area_img(s, 0), area_img(s, 1)], 'links': [[M_URL(s, m['slug']), m['name']] for m in MAT[s][:6]]} for s in MAT},
+}, ensure_ascii=False) + '\n')
+
 # ---------------------------------------------------------------- law firm pages
 PH_POOL = [PH.photo(k) for k in PH.PARTNER]  # generic law firm pages; practice area lead pages use their area's own photos (owner 2026-11-21)
 _ph = [0]
