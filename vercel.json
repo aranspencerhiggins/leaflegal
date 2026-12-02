@@ -183,6 +183,18 @@
     {
       "source": "/api/google-auth",
       "destination": "/api/partner?action=google-auth"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/blog-render"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog-render?slug=:slug"
+    },
+    {
+      "source": "/blog-sitemap.xml",
+      "destination": "/api/blog-render?sitemap=1"
     }
   ],
   "regions": [
@@ -191,6 +203,9 @@
   "functions": {
     "api/platform.js": {
       "includeFiles": "api/_lib/email-previews.json"
+    },
+    "api/blog-render.js": {
+      "includeFiles": "public/{blog-shell.html,blog-kit.json}"
     }
   },
   "crons": [
