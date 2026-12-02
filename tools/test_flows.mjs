@@ -981,13 +981,16 @@ await t('daily plan job needs the cron secret and only reads due plans', async (
   const r = await api('cron-plans', { headers: { authorization: 'Bearer cron-secret-for-tests-123' } }); assert.equal(r.c, 200); assert.equal(r.b.ok, true);
   assert.ok(calls.some((c) => c.includes('brokers?plan->>next_at=lte.') && c.includes('suspended_at=is.null')));
 });
-await t('admin pages need two-step verification (aal2); ADMIN_MFA=off is the emergency switch', async () => {
+await t('admin two-step verification is off by default; ADMIN_MFA=on makes admin pages need aal2', async () => {
   const aal1 = jwt(ADMIN, { aal: 'aal1' });
-  const r = await api('admin', { token: aal1 }); assert.equal(r.c, 403); assert.equal(r.b.mfa, true);
-  assert.equal((await api('profile', { token: aal1, query: { as: BROKER } })).c, 403, 'editing a firm as admin needs it too');
-  assert.equal((await api('me', { token: aal1 })).c, 200, 'their own firm pages still work');
-  process.env.ADMIN_MFA = 'off'; try { assert.equal((await api('admin', { token: aal1 })).c, 200); } finally { delete process.env.ADMIN_MFA; }
-  assert.equal((await api('admin', { token: tok.admin })).c, 200);
+  assert.equal((await api('admin', { token: aal1 })).c, 200, 'off by default: password only');
+  process.env.ADMIN_MFA = 'on';
+  try {
+    const r = await api('admin', { token: aal1 }); assert.equal(r.c, 403); assert.equal(r.b.mfa, true);
+    assert.equal((await api('profile', { token: aal1, query: { as: BROKER } })).c, 403, 'editing a firm as admin needs it too');
+    assert.equal((await api('me', { token: aal1 })).c, 200, 'their own firm pages still work');
+    assert.equal((await api('admin', { token: tok.admin })).c, 200);
+  } finally { delete process.env.ADMIN_MFA; }
 });
 await t('one-off credits can record an invoiced amount for Finance', async () => {
   assert.equal((await api('admin-broker', { method: 'POST', token: tok.admin, body: { id: BROKER, credits: '5000', reason: 'Package', invoiced: '4500' } })).c, 200);
