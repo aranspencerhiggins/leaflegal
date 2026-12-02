@@ -33,11 +33,12 @@ export const linkSig = (kind, id, exp) => createHmac('sha256', key()).update(`${
 export const signedUrl = (kind, id, days) => { const exp = Date.now() + days * 864e5; return `${API_URL}?action=${kind}&id=${id}&exp=${exp}&sig=${linkSig(kind, id, exp)}`; };
 export const configured = () => !!key();
 
-// Admin two-step verification. Admin pages and actions need a session that passed an authenticator app code (Supabase
-// MFA, aal2). ADMIN_MFA=off in Vercel switches the check off in an emergency (lost phone), then switch it back on.
+// Admin two-step verification. OFF by default while the business is pre-launch (Aran, 2 Dec 2026), so admin pages need
+// only the password. Set ADMIN_MFA=on in Vercel before launch: admin pages and actions then need a session that passed
+// an authenticator app code (Supabase MFA, aal2). Turn it off again in an emergency (lost phone) by removing the variable.
 // jwtClaims only reads a token's payload: call it after the token's signature has been checked.
 export const jwtClaims = (token) => { try { return JSON.parse(Buffer.from(String(token || '').split('.')[1] || '', 'base64url').toString()) || {}; } catch { return {}; } };
-export const adminMfaOk = (aal) => String(process.env.ADMIN_MFA || '').trim().toLowerCase() === 'off' || aal === 'aal2';
+export const adminMfaOk = (aal) => String(process.env.ADMIN_MFA || '').trim().toLowerCase() !== 'on' || aal === 'aal2';
 export const MFA_NEEDED = { error: 'Admin pages need two-step verification. Enter the code from your authenticator app.', mfa: true };
 
 // PostgREST call with the server key. Throws on HTTP errors.
