@@ -52,8 +52,8 @@ export default async function handler(req, res) {
       .map((f) => ({ q: plain(f?.question, true), a: plain(f?.answer) })).filter((f) => f.q && f.a);
     const keywords = [].concat(a.keywords || []).map(String).slice(0, 20);
     const text = [a.title, a.metaDescription, keywords.join(' '), html.replace(/<[^>]+>/g, ' '), faqs.map((f) => `${f.q} ${f.a}`).join(' ')].join(' ');
-    const hold = holdReason(text);
     const area = detectArea(text);
+    const hold = holdReason(text, area);
 
     // one row per AutoSEO article; keep the first slug so links never break, and avoid a clash with another article
     const [cur] = await db(`blog_posts?autoseo_id=eq.${id}&select=slug,img,src_hero,infographic,src_infographic,published_at&limit=1`);

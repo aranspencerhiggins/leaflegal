@@ -28,7 +28,8 @@ export function detectArea(text) {
 // ---------------------------------------------------------------- compliance gate
 // Leaflegal is an introducer. These topics are never published automatically: motoring offences (SRA 5.1(d) referral
 // payments), personal injury and clinical negligence (LASPO referral fee ban), claims management (FCA regulated), and
-// immigration (Leaflegal only introduces to regulated advisers; set AUTOSEO_ALLOW_IMMIGRATION=1 to allow general articles).
+// articles mainly about immigration (Leaflegal only introduces to regulated advisers; set AUTOSEO_ALLOW_IMMIGRATION=1 to
+// allow them). A passing mention, such as "we also introduce for immigration", does not hold an article.
 const BLOCKS = [
   ['motoring offences', /motoring (offence|offense|law|solicitor|lawyer)s?|drink[- ]?driv|drug[- ]?driv|speeding (fine|ticket|offence|points|charge|course)|penalty points|totting[- ]up|driving ban|disqualified from driving|careless driving|dangerous driving|driving without insurance|exceptional hardship|notice of intended prosecution|single justice procedure/i],
   ['personal injury or clinical negligence', /personal injury|whiplash|clinical negligence|medical negligence|road traffic accident|accident at work|no win,? no fee/i],
@@ -36,9 +37,9 @@ const BLOCKS = [
   ['criminal defence', /criminal (defence|defense|solicitor|lawyer)|police station|arrested|magistrates'? court|crown court/i],
 ];
 const IMMIGRATION = /immigration|\bvisas?\b|indefinite leave|\bilr\b|settled status|british citizenship|naturalis|asylum|home office|sponsor licen|right to remain|deportation|biometric residence/i;
-export function holdReason(text) {
+export function holdReason(text, area) {
   for (const [name, re] of BLOCKS) if (re.test(text)) return `Mentions ${name}, which Leaflegal does not publish`;
-  if (IMMIGRATION.test(text) && process.env.AUTOSEO_ALLOW_IMMIGRATION !== '1') return 'Immigration article held. Leaflegal only introduces to regulated advisers (set AUTOSEO_ALLOW_IMMIGRATION=1 to allow)';
+  if (area === 'immigration' && IMMIGRATION.test(text) && process.env.AUTOSEO_ALLOW_IMMIGRATION !== '1') return 'Immigration article held. Leaflegal only introduces to regulated advisers (set AUTOSEO_ALLOW_IMMIGRATION=1 to allow)';
   return null;
 }
 
