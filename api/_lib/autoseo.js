@@ -126,5 +126,8 @@ export async function copyImage(url, path) {
 
 // ---------------------------------------------------------------- storage
 const COLS = 'slug,title,description,html,faqs,area,keywords,img,img_alt,infographic,read_mins,published_at,updated_at';
-export const getPost = async (slug) => (await db(`blog_posts?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=${COLS}&limit=1`))[0] || null;
-export const listPosts = (limit = 200) => db(`blog_posts?status=eq.published&select=slug,title,description,area,img,read_mins,published_at,updated_at&order=published_at.desc&limit=${limit}`);
+// Only posts whose release time has passed are live. Queued posts (published_at in the future, see blog_schedule in
+// tools/platform-schema-24.sql) 404 and stay out of lists and the sitemap until then.
+const live = () => `status=eq.published&published_at=lte.${encodeURIComponent(new Date().toISOString())}`;
+export const getPost = async (slug) => (await db(`blog_posts?slug=eq.${encodeURIComponent(slug)}&${live()}&select=${COLS}&limit=1`))[0] || null;
+export const listPosts = (limit = 200) => db(`blog_posts?${live()}&select=slug,title,description,area,img,read_mins,published_at,updated_at&order=published_at.desc&limit=${limit}`);
