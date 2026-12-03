@@ -27,7 +27,7 @@ function page(title, desc, body, head) {
   return SHELL.split('__BLOG_TITLE__').join(esc(title)).split('__BLOG_DESC__').join(esc(desc))
     .replace(/<meta name="blog-head"\/>[\s\S]*?<meta name="blog-head-end"\/>/, () => head).replace('<div id="blog-body"></div>', () => body);
 }
-const card = (p, i) => `<a class="ll-pcard" href="/blog/${p.slug}"><img src="${esc(imgOf(p, i))}" alt="" loading="lazy"/><div><span class="ll-gcat">${esc(areaOf(p)?.name || 'Legal guide')}</span><b>${p.title}</b><p>${p.description}</p><span class="ll-gmeta">${fmt(p.published_at)} · ${p.read_mins} min read</span></div></a>`;
+const card = (p, i) => `<a class="ll-pcard" href="/blog/${p.slug}"><img src="${esc(imgOf(p, i))}" alt="" loading="lazy"/><div><span class="ll-gcat">${esc(areaOf(p)?.name || 'Legal guide')}</span><b>${p.title}</b><p>${p.description}</p><span class="ll-gmeta">${p.read_mins} min read</span></div></a>`;
 
 function postPage(p, more) {
   const a = areaOf(p), url = `${SITE}/blog/${p.slug}`, tick = KIT.tick;
@@ -38,11 +38,12 @@ function postPage(p, more) {
     + `<p>Answer a few quick questions and we will introduce you to ${p.area === 'immigration' ? 'a regulated adviser' : 'a specialist firm'}.</p><a href="${enquire(p)}" class="button">Make an Enquiry</a></div>`
     + (a?.links?.length ? `<div class="ll-gside"><h2>${esc(a.name)}</h2><ul>${a.links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></div>` : '') + '</aside>';
   const body = `<section class="ll-pagehead ll-hero-split"><div class="ll-hero-grid"><div><nav class="ll-crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a><span>/</span><span>${esc(a?.name || 'Legal guide')}</span></nav>`
-    + `<h1>${p.title}</h1><p class="ll-lead">${p.description}</p><ul class="ll-hero-ticks"><li>${tick}${fmt(p.published_at)}</li><li>${tick}${p.read_mins} min read</li><li>${tick}General information, not advice</li></ul>`
+    + `<h1>${p.title}</h1><p class="ll-lead">${p.description}</p><ul class="ll-hero-ticks"><li>${tick}${p.read_mins} min read</li><li>${tick}General information, not advice</li></ul>`
     + `<div class="ll-head-btns"><a href="${enquire(p)}" class="button"><div>Make an Enquiry</div></a><a href="/blog" class="ll-ghost-light">All articles</a></div></div>`
     + `<div class="ll-hero-media"><img src="${esc(imgOf(p))}" alt="${p.img_alt || ''}" loading="eager" fetchpriority="high"/></div></div></section>`
     + `<section class="ll-docsec"><div class="ll-doc-wrap"><div class="cs-docmain"><div class="ll-doc">${p.html}${infographic}${faq}${imm}`
-    + `<p class="ll-disclaimer">This article is general information, not legal advice. Leaflegal is an introduction service, not a law firm. A solicitor can advise on your own situation.</p></div></div>${aside}</div></section>`
+    + `<p class="ll-disclaimer">This article is general information, not legal advice. Leaflegal is an introduction service, not a law firm. A solicitor can advise on your own situation.</p>`
+    + `<p class="ll-pubdate" style="margin:28px 0 0;font-size:12px;color:#6b7280">Added <time datetime="${p.published_at}">${fmt(p.published_at)}</time></p></div></div>${aside}</div></section>`
     + (more.length ? `<section class="section cs-sec"><div class="container---main"><div class="vertical-section-content"><h2 class="cs-h2 cs-center">More from the blog</h2><div class="ll-ggrid cs-gg">${more.map(card).join('')}</div></div></div></section>` : '');
   const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.published_at, dateModified: p.updated_at,
     image: imgOf(p).startsWith('http') ? imgOf(p) : SITE + imgOf(p), author: { '@type': 'Organization', name: 'Leaflegal' },
